@@ -54,7 +54,9 @@ function isRelevantDoc(doc, keywords) {
  * so those are shown as plain text instead of dead links.
  */
 function threadLine(d) {
-  const isRealSlackLink = String(d.source || '').startsWith('slack-') && d.slackUrl;
+  // 'slack-seed' is demo data with placeholder links, so it is excluded.
+  const source = String(d.source || '');
+  const isRealSlackLink = source.startsWith('slack-') && source !== 'slack-seed' && d.slackUrl;
   const label = isRealSlackLink ? `<${d.slackUrl}|${d.title}>` : `*${d.title}*`;
   return `• ${label} — ${d.decidedBy}, ${d.channel}`;
 }

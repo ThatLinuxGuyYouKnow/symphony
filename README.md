@@ -100,6 +100,8 @@ Decisions are stored in Forge Key-Value Storage (`@forge/kvs`). The Slack signin
 
 ## Setup
 
+For a full walkthrough of every feature, with seeding, simulator questions, Slack scopes and troubleshooting, see **[TESTING.md](TESTING.md)**.
+
 ### Prerequisites
 - Node.js and the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/), with `forge login` done
 - An Atlassian Cloud site with Jira. Confluence is optional but recommended.
