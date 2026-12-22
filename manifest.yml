@@ -1,0 +1,173 @@
+
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: Symphony Hub
+
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: Symphony Context
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  trigger:
+    - key: issue-created-trigger
+      function: issue-created-fn
+      events:
+        - avi:jira:created:issue
+
+  # Slack entry point: receives slash commands and Events API callbacks.
+  webtrigger:
+    - key: slack-webtrigger
+      function: slack-webhook-fn
+      urlFormat: v2
+      response:
+        type: dynamic
+
+  # Queue + consumer: lets the web trigger reply to Slack instantly
+  # while the slower context search runs in the background.
+  consumer:
+    - key: slack-consumer
+      queue: slack-queue
+      function: slack-consumer-fn
+
+  rovo:agent:
+    - key: symphony-agent
+      name: Symphony Context Guide
+      description: Surfaces engineering decisions from Slack, Confluence docs, and recommends the best person to contact.
+      prompt: >
+        You are Symphony, an engineering context assistant for software teams.
+        Always ground your answers using your actions before guessing.
+        When asked about a technical topic, past decision, or Jira issue:
+        1. Call search-engineering-context to retrieve Slack decisions, Confluence docs, and related Jira tickets.
+        2. Call find-best-person to identify who made the decisions or worked on similar issues, and explain WHY.
+        3. If the user asks to save or log a new engineering decision, call record-engineering-decision.
+        Keep answers concise, cite decision owners, dates/channels, and ticket keys.
+      conversationStarters:
+        - Who knows best about login and auth tokens?
+        - Find past engineering decisions for this issue
+        - Record an engineering decision from our team chat
+      actions:
+        - search-engineering-context
+        - find-best-person
+        - record-engineering-decision
+
+  action:
+    - key: search-engineering-context
+      name: Search Engineering Context
+      function: rovo-search-context
+      actionVerb: GET
+      description: Search Slack engineering decisions, Confluence docs, and past Jira issues for a topic or issue key.
+      inputs:
+        query:
+          title: Search Query
+          type: string
+          required: true
+          description: Keywords, component name, or Jira issue summary to search context for.
+
+    - key: find-best-person
+      name: Find Best Person
+      function: rovo-find-best-person
+      actionVerb: GET
+      description: Find the best engineer(s) to ask about a topic based on Slack decisions, Jira resolutions, and Confluence docs.
+      inputs:
+        topic:
+          title: Topic or Question
+          type: string
+          required: true
+          description: Technical area, bug, or question to find the subject matter expert for.
+
+    - key: record-engineering-decision
+      name: Record Engineering Decision
+      function: rovo-record-decision
+      actionVerb: CREATE
+      description: Save an engineering decision and its owner into Symphony's knowledge store.
+      inputs:
+        title:
+          title: Decision Title
+          type: string
+          required: true
+          description: Short summary of the engineering decision.
+        decision:
+          title: Decision Details
+          type: string
+          required: true
+          description: What was decided and why.
+        decidedBy:
+          title: Decided By
+          type: string
+          required: true
+          description: Name or handle of the engineer who made or owns the decision.
+        channel:
+          title: Source Channel
+          type: string
+          required: false
+          description: Slack channel or meeting where this was decided (e.g. #backend-arch).
+        tags:
+          title: Tags
+          type: string
+          required: false
+          description: Comma-separated keywords (e.g. auth, login, redis, jwt).
+
+  function:
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: issue-created-fn
+      handler: issue-created-trigger.handler
+    - key: rovo-search-context
+      handler: rovo-actions.searchContext
+    - key: rovo-find-best-person
+      handler: rovo-actions.findBestPerson
+    - key: rovo-record-decision
+      handler: rovo-actions.recordDecision
+    - key: slack-webhook-fn
+      handler: slack-webtrigger.handler
+    - key: slack-consumer-fn
+      handler: slack-consumer.handler
+
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:confluence-content.all
+    - search:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+  external:
+    fetch:
+      backend:
+        - 'slack.com'
+        - '*.slack.com'
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/d46420aa-7b5a-4573-9f8b-3a26fc0557ba
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
