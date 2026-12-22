@@ -28,10 +28,26 @@ Symphony captures engineering decisions from Slack. When anyone asks a question,
 
 ![@Symphony in a Slack thread: a direct answer (Redis sliding-window counters), who to check in with, and the source thread](https://raw.githubusercontent.com/ThatLinuxGuyYouKnow/symphony/main/demo/%40symphony-demo-image.png)
 
-**Context in Jira**
-- **New issues get a context brief automatically.** When an issue is created, Symphony comments with related decisions, Confluence docs, similar past tickets and the best people to ask. Nobody has to go looking.
-- **The Symphony Context issue panel** shows the same context on any issue. It also shows related work (parents, children, blockers and links) from the Teamwork Graph.
-- **Symphony Hub** is a Jira global page with a @bestperson simulator, the full decision list, a form for logging decisions by hand, and Slack setup.
+**Context in Jira issues**
+
+The Jira integration is where captured knowledge pays off. A decision made in Slack shows up on the work that needs it.
+
+- **Every new issue gets a context brief automatically.** When an issue is created, Symphony reads its summary, description and labels, searches for matching context, and posts a *Symphony Context Brief* comment. Nobody has to ask, search or remember. The brief contains:
+  - **Best Person(s) to Ping:** the top engineers, each with the reason they're suggested;
+  - **Relevant Engineering Decisions:** what was decided, by whom, in which channel, with a link to the Slack thread when it was captured from Slack;
+  - **Related Confluence Docs;**
+  - **Similar Historical Tickets:** earlier issues on the same topic, with their status and assignee.
+- **Decisions reach issues within seconds.** Pin a message in Slack, create an issue about the same topic, and the pinned decision is already in that issue's brief.
+- **Past issues feed future answers.** Assignees of similar tickets, and people who commented on them, count toward the "best person" ranking. Each resolved issue makes future suggestions better.
+- **The Symphony Context issue panel** shows the same context on any issue, including old issues created before Symphony was installed. The panel also:
+  - shows related work from the Teamwork Graph: parents, children, blockers and linked items;
+  - has **Post Brief to Comment**, which shares the context with everyone watching the issue;
+  - has **Ask Symphony (Rovo)**, which opens the Rovo agent with the issue preloaded for follow-up questions.
+- **Symphony Hub** is a Jira global page with:
+  - a @bestperson simulator;
+  - the full decision list;
+  - a form for logging decisions by hand;
+  - Slack setup.
 
 **Rovo agent**
 The **Symphony Context Guide** agent can search engineering context, find the best person for a topic and explain why, and record a new decision straight from a Rovo chat.
@@ -56,7 +72,7 @@ Symphony is a single Atlassian Forge app built with UI Kit and JavaScript.
   - `jiraWorkItemHierarchy` for related work in the issue panel.
 - **Storage.** Decisions live in Forge Key-Value Storage. The Slack signing secret is stored with `kvs.setSecret`.
 - **Rovo.** A `rovo:agent` module has three `action` modules, backed by the same engine.
-- **Jira trigger.** An `avi:jira:created:issue` trigger posts the context brief as an ADF comment.
+- **Jira trigger.** An `avi:jira:created:issue` product trigger fetches each new issue through the Jira REST API, runs it through the context engine, and posts the brief as an Atlassian Document Format (ADF) comment, with headings, lists and links. The issue panel resolver uses the same engine and adds Teamwork Graph data for the signed-in user.
 
 ## Challenges we ran into
 

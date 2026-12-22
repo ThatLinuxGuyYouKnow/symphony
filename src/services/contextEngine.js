@@ -368,7 +368,8 @@ export function buildContextBriefAdf(issueKey, ctx) {
           { type: 'text', text: `${d.title}`, marks: [{ type: 'strong' }] },
           { type: 'text', text: ` (Decided by ${d.decidedBy} in ${d.channel}): ${d.decision}` }
         ];
-        if (d.slackUrl) {
+        // Seeded demo decisions carry placeholder Slack URLs, so only real links are shown.
+        if (d.slackUrl && d.source !== 'slack-seed') {
           line.push({ type: 'text', text: ' ' });
           line.push({
             type: 'text',
