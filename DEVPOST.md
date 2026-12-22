@@ -37,6 +37,11 @@ The Jira integration is where captured knowledge pays off. A decision made in Sl
   - **Relevant Engineering Decisions:** what was decided, by whom, in which channel, with a link to the Slack thread when it was captured from Slack;
   - **Related Confluence Docs;**
   - **Similar Historical Tickets:** earlier issues on the same topic, with their status and assignee.
+
+![A new Jira issue, "Login page returning 401 error on token refresh", with Symphony's automatic context brief in the comments](https://raw.githubusercontent.com/ThatLinuxGuyYouKnow/symphony/main/demo/jira-issue-with-context-brief.png)
+
+![The Symphony Context Brief: Maya Chen and Devon Okafor as the people to ping, plus the auth decision explaining the 401](https://raw.githubusercontent.com/ThatLinuxGuyYouKnow/symphony/main/demo/jira-context-brief-comment.png)
+
 - **Decisions reach issues within seconds.** Pin a message in Slack, create an issue about the same topic, and the pinned decision is already in that issue's brief.
 - **Past issues feed future answers.** Assignees of similar tickets, and people who commented on them, count toward the "best person" ranking. Each resolved issue makes future suggestions better.
 - **The Symphony Context issue panel** shows the same context on any issue, including old issues created before Symphony was installed. The panel also:
