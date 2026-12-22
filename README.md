@@ -153,3 +153,9 @@ Open **Apps → Symphony Hub**:
 - A 📌 reaction captures only the reacted-to message, not the whole thread. Reacting twice saves the decision twice.
 - Seeded demo decisions have placeholder Slack links, so they show as plain text. Decisions captured from Slack link to the real message.
 - The issue-created trigger comments on every new issue in every project.
+
+---
+
+## Legal
+- [Privacy Policy](PRIVACY.md)
+- [Terms of Service](TERMS.md)
